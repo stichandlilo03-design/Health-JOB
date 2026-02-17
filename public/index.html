@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthJobs Sender v1.0 — Health Sessions & Job Alerts</title>
+    <style>
+        :root{--pri:#0d9488;--pri2:#0f766e;--pbg:#f0fdfa;--ok:#28a745;--err:#dc3545;--g1:#f8f9fa;--g2:#e9ecef;--g5:#6c757d;--g8:#343a40}
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:linear-gradient(135deg,#134e4a,#0d9488,#2dd4bf);min-height:100vh;padding:15px}
+        .ctn{max-width:1100px;margin:0 auto}
+        header{background:#fff;padding:22px;border-radius:12px;margin-bottom:18px;box-shadow:0 4px 20px rgba(0,0,0,.15)}
+        h1{color:var(--g8);font-size:24px;margin-bottom:4px} h2{color:var(--g8);margin-bottom:14px;font-size:15px;border-bottom:2px solid var(--pri);padding-bottom:10px}
+        .sub{color:var(--g5);font-size:12px}
+        .tabs{display:flex;gap:6px;margin-top:14px;border-bottom:2px solid var(--g2);flex-wrap:wrap}
+        .tb{padding:10px 16px;background:0;border:0;cursor:pointer;border-bottom:3px solid transparent;font-weight:600;color:#999;font-size:13px;transition:.2s}
+        .tb:hover{color:var(--pri)} .tb.a{color:var(--pri);border-bottom-color:var(--pri)}
+        .tc{display:none;animation:fi .3s} .tc.a{display:block}
+        @keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+        .card{background:#fff;padding:20px;border-radius:10px;margin-bottom:15px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+        .grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+        @media(max-width:768px){.grid{grid-template-columns:1fr}}
+        .fg{margin-bottom:12px}
+        label{display:block;font-weight:600;color:var(--g8);margin-bottom:4px;font-size:13px}
+        input,textarea,select{width:100%;padding:10px;border:1px solid #ddd;border-radius:6px;font-size:14px;font-family:inherit;transition:.2s}
+        input:focus,textarea:focus,select:focus{outline:0;border-color:var(--pri);box-shadow:0 0 0 3px rgba(13,148,136,.15)}
+        textarea{min-height:100px;resize:vertical;font-family:'Courier New',monospace}
+        button{padding:10px 20px;background:var(--pri);color:#fff;border:0;border-radius:6px;cursor:pointer;font-weight:600;font-size:13px;transition:.2s}
+        button:hover{background:var(--pri2)} button:disabled{opacity:.6;cursor:not-allowed}
+        .bd{background:var(--err)} .bd:hover{background:#c82333}
+        .bg{background:var(--ok)} .bg:hover{background:#218838}
+        .bs{padding:6px 12px;font-size:12px}
+        table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+        th{background:var(--pri);color:#fff;padding:10px;text-align:left} td{padding:10px;border-bottom:1px solid #eee} tr:hover{background:var(--g1)}
+        .msg{padding:12px;border-radius:6px;margin-bottom:10px;display:none;font-size:13px;font-weight:500}
+        .msg-success{background:#d4edda;color:#155724;border:1px solid #c3e6cb;display:block}
+        .msg-error{background:#f8d7da;color:#721c24;border:1px solid #f5c6cb;display:block}
+        .msg-warning{background:#fff3cd;color:#856404;border:1px solid #ffeaa7;display:block}
+        .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:15px}
+        @media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}}
+        .stat{background:linear-gradient(135deg,#0d9488,#7c3aed);color:#fff;padding:18px;border-radius:10px;text-align:center}
+        .stat b{font-size:28px;display:block} .stat small{font-size:12px;opacity:.9}
+        .ox{overflow-x:auto}
+        .to{padding:12px;margin-bottom:8px;border:2px solid #ddd;border-radius:8px;cursor:pointer;transition:.2s}
+        .to:hover{border-color:var(--pri);background:var(--pbg)} .to.sel{border-color:var(--pri);background:var(--pri);color:#fff}
+        .ts{background:var(--pbg);border:2px solid var(--pri);padding:15px;border-radius:8px;margin-bottom:15px}
+        .ts h3{color:var(--pri);margin-bottom:10px;font-size:14px}
+        .es{text-align:center;color:#999;padding:30px} .es span{font-size:40px;display:block;margin-bottom:8px}
+        .le{padding:10px 12px;margin-bottom:8px;border-radius:6px;font-size:13px;border-left:4px solid}
+        .le-s{background:#ecfdf5;border-color:var(--ok)} .le-e{background:#fef2f2;border-color:var(--err)}
+        .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+        .badge-s{background:#d4edda;color:#155724} .badge-e{background:#f8d7da;color:#721c24}
+        .ss{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600}
+        .ss-on{background:#d4edda;color:#155724} .ss-off{background:#f8d7da;color:#721c24}
+        .ss-dot{width:8px;height:8px;border-radius:50%} .ss-on .ss-dot{background:#28a745} .ss-off .ss-dot{background:#dc3545}
+        .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:1000;align-items:center;justify-content:center}
+        .modal.active{display:flex}
+        .mc{background:#fff;border-radius:12px;padding:24px;max-width:650px;width:90%;max-height:80vh;overflow-y:auto}
+        .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+        .mx{background:0;border:0;font-size:28px;cursor:pointer;color:#999;padding:0}
+        .fu{border:2px dashed var(--pri);padding:20px;text-align:center;cursor:pointer;border-radius:8px;background:var(--pbg)} .fu input{display:none}
+        .ti{display:flex;gap:8px;margin-bottom:12px;border-bottom:1px solid #ddd}
+        .tib{padding:8px 14px;background:0;border:0;cursor:pointer;border-bottom:2px solid transparent;color:#666;font-weight:600;font-size:13px}
+        .tib.a{color:var(--pri);border-bottom-color:var(--pri)}
+        .tic{display:none} .tic.a{display:block}
+        .ib{background:#f0fdfa;border:1px solid #99f6e4;border-radius:8px;padding:12px;margin-bottom:12px;font-size:12px;color:#134e4a;line-height:1.6}
+        .hl{background:var(--pbg);border:2px solid var(--pri);padding:14px;border-radius:8px;margin-bottom:14px}
+        code{background:#ccfbf1;padding:1px 5px;border-radius:3px;font-size:12px}
+        .tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+        .tag-health{background:#d1fae5;color:#065f46} .tag-job{background:#dbeafe;color:#1e40af}
+    </style>
+</head>
+<body>
+<div class="ctn">
+    <header>
+        <h1>💚 HealthJobs Sender v1.0</h1>
+        <p class="sub">✓ Free Health Zoom Sessions ✓ Job Hiring Alerts ✓ Smart Contacts ✓ Real SMTP ✓ Persistent Data</p>
+        <div class="tabs" id="mainTabs">
+            <button class="tb a" data-tab="dashboard">📊 Dashboard</button>
+            <button class="tb" data-tab="leads">👥 Contacts</button>
+            <button class="tb" data-tab="templates">📝 Templates</button>
+            <button class="tb" data-tab="campaigns">🚀 Campaigns</button>
+            <button class="tb" data-tab="logs">📋 Logs</button>
+            <button class="tb" data-tab="smtp">⚙️ SMTP</button>
+        </div>
+    </header>
+
+    <div id="dashboard" class="tc a">
+        <div class="stats"><div class="stat"><b id="dC">0</b><small>Contacts</small></div><div class="stat"><b id="dT">0</b><small>Templates</small></div><div class="stat"><b id="dCa">0</b><small>Campaigns</small></div><div class="stat"><b id="dE">0</b><small>Emails Sent</small></div></div>
+        <div class="card"><h2>🎯 Quick Start</h2><p style="color:#666;line-height:1.7;font-size:14px">1️⃣ Configure <strong>SMTP</strong> — host, credentials, sender identity<br>2️⃣ Add <strong>Contacts</strong> — paste emails, CSV, or upload files<br>3️⃣ Pick a campaign type & <strong>Send</strong><br><br>All data saved automatically between sessions.</p></div>
+        <div class="grid">
+            <div class="card" style="border-top:4px solid #10b981"><h2>🏥 Health Sessions</h2><p style="color:#666;font-size:14px">Invite clients to <strong>FREE Zoom health education</strong> sessions. Topics include wellness, nutrition, mental health, fitness, and preventive care.</p></div>
+            <div class="card" style="border-top:4px solid #3b82f6"><h2>💼 Job Alerts</h2><p style="color:#666;font-size:14px">Send <strong>hiring alerts</strong> to candidates. Join Zoom to learn about positions and <strong>apply within minutes</strong>. Fast-track recruitment.</p></div>
+        </div>
+    </div>
+
+    <div id="leads" class="tc">
+        <div class="grid">
+            <div class="card">
+                <h2>➕ Add Contact</h2><div id="addMsg" class="msg"></div>
+                <form id="addForm">
+                    <div class="fg"><label>First Name</label><input id="fn"></div>
+                    <div class="fg"><label>Last Name</label><input id="ln"></div>
+                    <div class="fg"><label>Email *</label><input type="email" id="em" required></div>
+                    <div class="fg"><label>Phone</label><input id="ph"></div>
+                    <div class="fg"><label>Location / City</label><input id="loc" placeholder="City, State"></div>
+                    <div class="fg"><label>Interest / Skill</label><input id="skill" placeholder="Health topic or job skill"></div>
+                    <button type="submit" class="bg" style="width:100%">Add Contact</button>
+                </form>
+            </div>
+            <div class="card">
+                <h2>📤 Import Contacts</h2><div id="uploadMsg" class="msg"></div>
+                <div class="ti"><button class="tib a" data-imp="paste">Paste</button><button class="tib" data-imp="upload">Upload</button></div>
+                <div id="impPaste" class="tic a">
+                    <div class="fg"><label>Paste emails or CSV:</label>
+                    <textarea id="pasteArea" placeholder="One email per line:&#10;stevenkilan@gmail.com&#10;john.doe@yahoo.com&#10;&#10;Or CSV with headers:&#10;First Name,Last Name,Email,Phone,Location,Skill&#10;John,Smith,john@test.com,555-1234,Atlanta GA,Nursing"></textarea>
+                    <p style="font-size:11px;color:#888;margin-top:5px">💡 Smart detect: emails → names auto-extracted. CSV headers auto-mapped. Duplicates skipped.</p>
+                    <button type="button" id="pasteBtn" class="bg" style="width:100%;margin-top:10px">Import</button></div>
+                </div>
+                <div id="impUpload" class="tic">
+                    <div class="fu" id="dropArea"><input type="file" id="fileIn" accept=".csv,.txt"><p style="color:var(--pri);font-weight:600">📁 Click to upload CSV or TXT</p></div>
+                </div>
+                <div id="impStats" style="display:none;margin-top:10px"><div style="padding:10px;background:#d4edda;border-radius:6px;margin-bottom:6px;color:#155724;font-size:13px">✓ Added: <b id="impOk">0</b></div><div style="padding:10px;background:#fff3cd;border-radius:6px;color:#856404;font-size:13px">⚠ Skipped: <b id="impFail">0</b></div></div>
+            </div>
+        </div>
+        <div class="card">
+            <h2>📋 All Contacts (<span id="lCnt">0</span>)</h2>
+            <div style="margin-bottom:10px;display:flex;gap:6px;flex-wrap:wrap"><input id="searchL" placeholder="Search..." style="max-width:250px"><button class="bs" id="expBtn">📥 Export</button><button class="bs bd" id="clrBtn">🗑️ Clear All</button></div>
+            <div class="ox"><table><thead><tr><th>First</th><th>Last</th><th>Email</th><th>Phone</th><th>Location</th><th>Skill</th><th></th><th></th></tr></thead><tbody id="lTbl"><tr><td colspan="8" class="es"><span>👥</span>No contacts</td></tr></tbody></table></div>
+        </div>
+    </div>
+
+    <div id="templates" class="tc">
+        <div class="grid">
+            <div class="card"><h2>📚 Templates</h2><button class="bg" id="newTpl" style="width:100%;margin-bottom:12px">+ New Template</button><div id="tList"></div></div>
+            <div class="card"><h2>✏️ Editor</h2><div id="tMsg" class="msg"></div>
+                <form id="tForm" style="display:none">
+                    <div class="fg"><label>Name *</label><input id="tN" required></div>
+                    <div class="fg"><label>Subject *</label><input id="tS" required></div>
+                    <div class="fg"><label>HTML *</label><textarea id="tH" required style="min-height:200px"></textarea>
+                    <p style="font-size:11px;color:#888;margin-top:4px">Variables: {{firstName}} {{lastName}} {{email}} {{phone}} {{location}} {{skill}} {{companyName}} {{companyPhone}} {{senderName}} {{zoomLink}} {{sessionDate}} {{sessionTime}} {{healthTopic}} {{jobTitle}} {{jobType}} {{salary}} {{department}}</p></div>
+                    <button type="submit" class="bg" style="width:100%;margin-bottom:6px">Save</button>
+                    <button type="button" id="tCancel" style="width:100%;background:#999">Cancel</button>
+                </form>
+                <div id="noTpl" style="text-align:center;color:#999;padding:30px">Select or create a template</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="campaigns" class="tc">
+        <div class="card">
+            <h2>🚀 Send Campaign</h2><div id="cMsg" class="msg"></div>
+            <div class="ts"><h3>Step 1: Campaign Type</h3>
+                <div class="to" data-ct="health"><strong>🏥 Health Session — Free Zoom Education</strong><p style="font-size:12px;margin-top:4px">Invite clients to free health enlightenment & education sessions</p></div>
+                <div class="to" data-ct="jobs"><strong>💼 Job Alert — We're Hiring!</strong><p style="font-size:12px;margin-top:4px">Alert candidates about open positions — apply via Zoom in minutes</p></div>
+            </div>
+            <form id="cForm">
+                <h3 style="margin-bottom:12px;font-size:14px">Step 2: Session Details</h3>
+                <div class="fg"><label>Zoom Link *</label><input type="url" id="cZ" required placeholder="https://zoom.us/j/..."></div>
+                <div class="fg"><label>Date *</label><input id="cD" required placeholder="February 20, 2026"></div>
+                <div class="fg"><label>Time *</label><input id="cT" required placeholder="7:00 PM EST"></div>
+                <div id="healthFields" style="display:none">
+                    <div class="fg"><label>Health Topic</label><input id="cHt" placeholder="e.g. Nutrition & Wellness, Mental Health, Diabetes Prevention"></div>
+                </div>
+                <div id="jobFields" style="display:none">
+                    <div class="fg"><label>Job Title</label><input id="cJt" placeholder="e.g. Customer Service Rep, Nurse, Data Entry"></div>
+                    <div class="fg"><label>Job Type</label><input id="cJy" placeholder="Full-time, Part-time, Remote, Contract"></div>
+                    <div class="fg"><label>Salary / Pay</label><input id="cJs" placeholder="$18-25/hr or $45,000/year"></div>
+                    <div class="fg"><label>Department</label><input id="cJd" placeholder="e.g. Healthcare, Customer Service, IT"></div>
+                </div>
+                <h3 style="margin:16px 0 10px;font-size:14px">Step 3: Template</h3>
+                <div class="fg"><select id="cTpl"><option value="">— Select —</option></select></div>
+                <button type="submit" class="bg" style="width:100%">Send Campaign to All Contacts</button>
+            </form>
+        </div>
+        <div class="card"><h2>📊 Status</h2><p id="cStat" style="color:#666;font-size:14px">Ready</p><p id="cDet" style="color:#999;font-size:13px;margin-top:6px"></p></div>
+    </div>
+
+    <div id="logs" class="tc">
+        <div class="card"><h2>📋 Logs</h2><div style="margin-bottom:10px;display:flex;gap:6px"><button class="bs" id="refLog">🔄 Refresh</button><button class="bs bd" id="clrLog">🗑️ Clear</button></div><div id="logList" style="max-height:600px;overflow-y:auto"><div class="es"><span>📋</span>No logs</div></div></div>
+    </div>
+
+    <div id="smtp" class="tc">
+        <div class="grid">
+            <div class="card">
+                <h2>⚙️ SMTP Configuration</h2>
+                <div class="ib"><strong>Gmail:</strong> <code>smtp.gmail.com</code> port <code>465</code> SSL + <a href="https://myaccount.google.com/apppasswords" target="_blank" style="color:#0d9488;font-weight:600">App Password</a><br><strong>Outlook:</strong> <code>smtp-mail.outlook.com</code> port <code>587</code><br><strong>Yahoo:</strong> <code>smtp.mail.yahoo.com</code> port <code>465</code> SSL</div>
+                <div id="sMsg" class="msg"></div>
+                <form id="sForm">
+                    <div class="fg"><label>SMTP Host *</label><input id="sH" required placeholder="smtp.gmail.com"></div>
+                    <div class="fg"><label>Port *</label><select id="sP"><option value="25">25</option><option value="465">465 — SSL</option><option value="587" selected>587 — STARTTLS</option><option value="2525">2525</option></select></div>
+                    <div class="fg"><label>Auth Email *</label><input id="sU" required placeholder="you@gmail.com"></div>
+                    <div class="fg"><label>Password / App Password *</label><input type="password" id="sPw" required></div>
+                    <div class="hl">
+                        <label style="font-weight:bold;color:var(--pri);display:block;margin-bottom:10px">📧 Sender Identity (From Field)</label>
+                        <div class="fg"><label>Sender Name</label><input id="sSn" placeholder="Health Team or HR Department"></div>
+                        <div class="fg"><label>From Email</label><input type="email" id="sFe" placeholder="health@company.com (optional)"></div>
+                        <p style="font-size:12px;color:#666">Recipients see: <strong>"Sender Name" &lt;From Email&gt;</strong></p>
+                    </div>
+                    <div class="fg"><label>Company / Organization</label><input id="sCo" placeholder="Your Company Name"></div>
+                    <div class="fg"><label>Phone</label><input id="sPh" placeholder="+1-XXX-XXX-XXXX"></div>
+                    <button type="submit" class="bg" style="width:100%">💾 Save SMTP Settings</button>
+                </form>
+            </div>
+            <div class="card">
+                <h2>🧪 Test SMTP</h2>
+                <div id="ssWrap"><div class="ss ss-off"><div class="ss-dot"></div>Not configured</div></div>
+                <div style="margin:12px 0"><button id="testConn" class="bg" style="width:100%">🔌 Test Connection</button></div>
+                <div id="tRes" class="msg"></div>
+                <hr style="margin:14px 0;border:0;border-top:1px solid #eee">
+                <div class="fg"><label>Test Email</label><input type="email" id="tEm" placeholder="your@email.com"></div>
+                <button id="testSend" style="width:100%">📧 Send Test Email</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="prevMod" class="modal"><div class="mc"><div class="mh"><h2 id="prevTitle">Preview</h2><button class="mx" id="prevClose">&times;</button></div><div id="prevBody" style="border:1px solid #eee;border-radius:6px;padding:16px;max-height:60vh;overflow-y:auto"></div></div></div>
+
+<script>
+const SK='hj1_';let nId=1,tNId=7,leads=[],tpls=[],cLogs=[],cCount=0,smtp={host:'',port:587,user:'',pass:'',senderName:'',fromEmail:'',companyName:'',companyPhone:''},selType='',editId=null;
+
+const DTPL=[
+// ===== HEALTH TEMPLATES =====
+{id:1,name:'Health — Clean Professional',subject:'Free Health Session: {{healthTopic}} | {{companyName}}',
+html:'<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border:1px solid #e5e7eb"><div style="height:6px;background:linear-gradient(90deg,#059669,#10b981,#34d399)"></div><div style="padding:30px 35px 20px;text-align:center;border-bottom:1px solid #f3f4f6"><p style="font-size:32px;margin:0 0 6px">🏥</p><h1 style="margin:0;font-size:22px;color:#065f46">Free Health Education Session</h1><p style="margin:6px 0 0;font-size:13px;color:#6b7280">{{companyName}} — Empowering Your Wellness</p></div><div style="padding:30px 35px"><p style="font-size:15px;color:#374151;line-height:1.8;margin:0 0 18px">Dear {{firstName}},</p><p style="font-size:15px;color:#374151;line-height:1.8;margin:0 0 18px">We are excited to invite you to our <strong>FREE health enlightenment and education session</strong> on <strong style="color:#059669">{{healthTopic}}</strong>.</p><p style="font-size:15px;color:#374151;line-height:1.8;margin:0 0 24px">This session is designed to provide you with valuable knowledge, practical tips, and expert guidance to help you live a healthier, more informed life. No cost, no obligation — just quality health education.</p><div style="background:#ecfdf5;border-left:4px solid #10b981;padding:16px 20px;margin:0 0 24px"><p style="font-size:14px;color:#065f46;line-height:1.7;margin:0;font-style:italic">&#8220;An investment in knowledge pays the best interest.&#8221; — Benjamin Franklin</p></div><table style="width:100%;border-collapse:collapse;margin:0 0 24px"><tr><td style="padding:12px;background:#f0fdf4;border:1px solid #bbf7d0;font-size:13px;color:#166534;font-weight:700;width:80px">Topic</td><td style="padding:12px;background:#f0fdf4;border:1px solid #bbf7d0;font-size:14px;color:#1f2937">{{healthTopic}}</td></tr><tr><td style="padding:12px;border:1px solid #bbf7d0;font-size:13px;color:#166534;font-weight:700">Date</td><td style="padding:12px;border:1px solid #bbf7d0;font-size:14px;color:#1f2937">{{sessionDate}}</td></tr><tr><td style="padding:12px;background:#f0fdf4;border:1px solid #bbf7d0;font-size:13px;color:#166534;font-weight:700">Time</td><td style="padding:12px;background:#f0fdf4;border:1px solid #bbf7d0;font-size:14px;color:#1f2937">{{sessionTime}}</td></tr><tr><td style="padding:12px;border:1px solid #bbf7d0;font-size:13px;color:#166534;font-weight:700">Where</td><td style="padding:12px;border:1px solid #bbf7d0;font-size:14px;color:#1f2937">Online via Zoom (FREE)</td></tr></table><div style="text-align:center;margin:0 0 28px"><a href="{{zoomLink}}" style="display:inline-block;padding:14px 40px;background:#059669;color:#fff;text-decoration:none;border-radius:6px;font-weight:700;font-size:16px;font-family:Arial,sans-serif">Join Free Health Session</a></div><div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:16px;margin:0 0 24px"><p style="font-size:13px;color:#166534;margin:0"><strong>What you will learn:</strong><br>&#8226; Expert insights on {{healthTopic}}<br>&#8226; Practical tips for everyday wellness<br>&#8226; Live Q&A with health professionals<br>&#8226; Free resources and guides</p></div><p style="font-size:14px;color:#374151;line-height:1.8;margin:0 0 4px">To your health,</p><table style="margin:18px 0 0;border-collapse:collapse"><tr><td style="border-left:3px solid #059669;padding:0 0 0 14px"><p style="margin:0;font-size:15px;font-weight:700;color:#1f2937">{{senderName}}</p><p style="margin:3px 0 0;font-size:13px;color:#6b7280">{{companyName}} | {{companyPhone}}</p></td></tr></table></div><div style="padding:18px 35px;background:#f0fdf4;border-top:1px solid #bbf7d0;text-align:center"><p style="font-size:11px;color:#6b7280;margin:0">This is a free educational session. No purchase required.<br>Reply "unsubscribe" to opt out. | {{companyName}}</p></div></div>'},
+
+{id:2,name:'Health — Vibrant Wellness Design',subject:'Your Health Matters — Free Session: {{healthTopic}}',
+html:'<div style="font-family:Georgia,serif;max-width:600px;margin:0 auto;background:#fff"><div style="background:linear-gradient(135deg,#064e3b,#059669,#34d399);padding:40px 30px;text-align:center;border-radius:12px 12px 0 0"><div style="font-size:48px;margin-bottom:8px">💚</div><h1 style="color:#fff;margin:0;font-size:24px">Free Health & Wellness Session</h1><p style="color:#a7f3d0;margin:8px 0 0;font-size:14px">{{companyName}}</p></div><div style="padding:32px 30px"><p style="font-size:16px;color:#1f2937;line-height:1.7;margin:0 0 20px">Dear <strong>{{firstName}}</strong>,</p><p style="font-size:15px;color:#374151;line-height:1.8;margin:0 0 20px">Your health is your greatest wealth. We invite you to a <strong style="color:#059669">completely FREE</strong> Zoom session on <strong>{{healthTopic}}</strong>.</p><p style="font-size:15px;color:#374151;line-height:1.8;margin:0 0 24px">Our certified health educators will share practical knowledge that can transform your wellbeing. All are welcome — bring your questions!</p><div style="background:#ecfdf5;border:2px solid #a7f3d0;border-radius:12px;padding:24px;margin:0 0 28px;text-align:center"><p style="margin:0 0 6px;font-size:18px;font-weight:700;color:#065f46">{{healthTopic}}</p><p style="margin:0;font-size:15px;color:#374151">📅 {{sessionDate}} &bull; 🕐 {{sessionTime}}</p><p style="margin:8px 0 0;font-size:13px;color:#6b7280">📍 Online via Zoom — 100% Free</p></div><div style="text-align:center;margin:0 0 28px"><a href="{{zoomLink}}" style="display:inline-block;padding:16px 44px;background:linear-gradient(135deg,#059669,#10b981);color:#fff;text-decoration:none;border-radius:50px;font-weight:700;font-size:16px">Join Free Session Now</a></div><p style="font-size:15px;color:#374151;margin:0 0 8px">We look forward to seeing you there!</p><p style="font-size:15px;color:#059669;font-weight:700;margin:8px 0 0">{{senderName}}<br>{{companyName}} | {{companyPhone}}</p></div><div style="background:#064e3b;padding:20px;text-align:center;border-radius:0 0 12px 12px"><p style="color:#a7f3d0;font-size:12px;margin:0">Free health education for everyone. No cost, no strings attached.<br>{{companyName}}</p></div></div>'},
+
+{id:3,name:'Health — Minimal Clean (Anti-Spam)',subject:'{{healthTopic}} — Free Session on {{sessionDate}} | {{companyName}}',
+html:'<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border:1px solid #e5e7eb"><div style="padding:28px 32px;border-bottom:1px solid #e5e7eb"><h1 style="margin:0;font-size:20px;color:#1f2937">{{companyName}}</h1></div><div style="padding:28px 32px"><p style="font-size:15px;color:#374151;line-height:1.8;margin:0 0 16px">Hi {{firstName}},</p><p style="font-size:15px;color:#374151;line-height:1.8;margin:0 0 16px">We are hosting a free health education session and would love for you to join us.</p><p style="font-size:15px;color:#374151;line-height:1.8;margin:0 0 20px"><strong>Topic:</strong> {{healthTopic}}<br><strong>Date:</strong> {{sessionDate}}<br><strong>Time:</strong> {{sessionTime}}<br><strong>Location:</strong> Zoom (online, free)</p><p style="font-size:15px;color:#374151;line-height:1.8;margin:0 0 20px">You will gain practical health tips and have the opportunity to ask questions to our team of professionals. There is no cost or obligation.</p><p style="margin:0 0 24px"><a href="{{zoomLink}}" style="display:inline-block;padding:12px 32px;background:#059669;color:#fff;text-decoration:none;border-radius:6px;font-weight:600;font-size:14px">Join Session</a></p><p style="font-size:14px;color:#374151;margin:0 0 4px">Best regards,</p><p style="font-size:14px;color:#374151;margin:0"><strong>{{senderName}}</strong><br>{{companyName}} | {{companyPhone}}</p></div><div style="padding:16px 32px;background:#f9fafb;border-top:1px solid #e5e7eb"><p style="font-size:11px;color:#9ca3af;margin:0">Free educational session. Reply "unsubscribe" to opt out. | {{companyName}}</p></div></div>'},
+
+// ===== JOB ALERT TEMPLATES =====
+{id:4,name:'Jobs — Professional Hiring Alert',subject:'We\'re Hiring: {{jobTitle}} — Apply in Minutes! | {{companyName}}',
+html:'<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border:1px solid #e5e7eb"><div style="height:6px;background:linear-gradient(90deg,#1d4ed8,#3b82f6,#60a5fa)"></div><div style="padding:30px 35px 20px;text-align:center;border-bottom:1px solid #f3f4f6"><p style="font-size:32px;margin:0 0 6px">💼</p><h1 style="margin:0;font-size:22px;color:#1e3a5f">We\'re Hiring!</h1><p style="margin:6px 0 0;font-size:13px;color:#6b7280">{{companyName}} — Join Our Growing Team</p></div><div style="padding:30px 35px"><p style="font-size:15px;color:#374151;line-height:1.8;margin:0 0 18px">Dear {{firstName}},</p><p style="font-size:15px;color:#374151;line-height:1.8;margin:0 0 18px">Great news! <strong>{{companyName}}</strong> is currently hiring and we think you could be a great fit. We are looking for a <strong style="color:#1d4ed8">{{jobTitle}}</strong> to join our team.</p><p style="font-size:15px;color:#374151;line-height:1.8;margin:0 0 24px">The best part? You can <strong>apply within minutes</strong> by joining our live Zoom hiring session. No long applications, no waiting — talk directly with our hiring team and get fast-tracked.</p><table style="width:100%;border-collapse:collapse;margin:0 0 24px"><tr><td style="padding:12px;background:#eff6ff;border:1px solid #bfdbfe;font-size:13px;color:#1e40af;font-weight:700;width:100px">Position</td><td style="padding:12px;background:#eff6ff;border:1px solid #bfdbfe;font-size:14px;color:#1f2937;font-weight:700">{{jobTitle}}</td></tr><tr><td style="padding:12px;border:1px solid #bfdbfe;font-size:13px;color:#1e40af;font-weight:700">Type</td><td style="padding:12px;border:1px solid #bfdbfe;font-size:14px;color:#1f2937">{{jobType}}</td></tr><tr><td style="padding:12px;background:#eff6ff;border:1px solid #bfdbfe;font-size:13px;color:#1e40af;font-weight:700">Pay</td><td style="padding:12px;background:#eff6ff;border:1px solid #bfdbfe;font-size:14px;color:#059669;font-weight:700">{{salary}}</td></tr><tr><td style="padding:12px;border:1px solid #bfdbfe;font-size:13px;color:#1e40af;font-weight:700">Dept</td><td style="padding:12px;border:1px solid #bfdbfe;font-size:14px;color:#1f2937">{{department}}</td></tr><tr><td style="padding:12px;background:#eff6ff;border:1px solid #bfdbfe;font-size:13px;color:#1e40af;font-weight:700">Date</td><td style="padding:12px;background:#eff6ff;border:1px solid #bfdbfe;font-size:14px;color:#1f2937">{{sessionDate}} at {{sessionTime}}</td></tr></table><div style="text-align:center;margin:0 0 28px"><a href="{{zoomLink}}" style="display:inline-block;padding:14px 40px;background:#1d4ed8;color:#fff;text-decoration:none;border-radius:6px;font-weight:700;font-size:16px">Join Zoom & Apply Now</a></div><div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:16px;margin:0 0 24px"><p style="font-size:13px;color:#1e40af;margin:0"><strong>How it works:</strong><br>1. Click the button above to join our Zoom session<br>2. Meet our hiring team and learn about the role<br>3. Complete a quick interview on the spot<br>4. Get a decision within 24-48 hours</p></div><p style="font-size:14px;color:#374151;margin:0 0 4px">Looking forward to meeting you,</p><table style="margin:18px 0 0;border-collapse:collapse"><tr><td style="border-left:3px solid #1d4ed8;padding:0 0 0 14px"><p style="margin:0;font-size:15px;font-weight:700;color:#1f2937">{{senderName}}</p><p style="margin:3px 0 0;font-size:13px;color:#6b7280">{{companyName}} — Hiring Team | {{companyPhone}}</p></td></tr></table></div><div style="padding:18px 35px;background:#eff6ff;border-top:1px solid #bfdbfe;text-align:center"><p style="font-size:11px;color:#6b7280;margin:0">{{companyName}} is an equal opportunity employer.<br>Reply "unsubscribe" to opt out.</p></div></div>'},
+
+{id:5,name:'Jobs — Urgent Hiring (Bold)',subject:'URGENT: {{jobTitle}} Position Open — Join Zoom to Apply | {{companyName}}',
+html:'<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff"><div style="background:linear-gradient(135deg,#1e3a5f,#2563eb,#3b82f6);padding:40px 30px;text-align:center;border-radius:12px 12px 0 0"><div style="display:inline-block;background:#fbbf24;color:#92400e;padding:6px 18px;border-radius:20px;font-size:12px;font-weight:700;margin-bottom:12px">NOW HIRING</div><h1 style="color:#fff;margin:0;font-size:24px">{{jobTitle}}</h1><p style="color:#bfdbfe;margin:8px 0 0;font-size:14px">{{companyName}} | {{jobType}}</p></div><div style="padding:32px 30px"><p style="font-size:16px;color:#1f2937;line-height:1.7;margin:0 0 20px">Hi <strong>{{firstName}}</strong>,</p><p style="font-size:15px;color:#374151;line-height:1.8;margin:0 0 20px">We have an <strong>immediate opening</strong> for a <strong style="color:#2563eb">{{jobTitle}}</strong> and we want YOU to apply. This is a <strong>{{jobType}}</strong> position in our <strong>{{department}}</strong> department.</p><div style="background:#fef3c7;border:2px solid #fbbf24;border-radius:10px;padding:20px;margin:0 0 24px;text-align:center"><p style="font-size:20px;font-weight:700;color:#92400e;margin:0 0 4px">{{salary}}</p><p style="font-size:13px;color:#78350f;margin:0">Competitive pay + benefits</p></div><p style="font-size:15px;color:#374151;line-height:1.8;margin:0 0 24px">Skip the long application process. <strong>Join our Zoom hiring session</strong> and you can apply, interview, and get a response — all within minutes.</p><div style="background:#eff6ff;border-radius:10px;padding:20px;margin:0 0 24px"><p style="margin:0;font-size:14px;color:#1e40af;line-height:1.8"><strong>📅 When:</strong> {{sessionDate}} at {{sessionTime}}<br><strong>📍 Where:</strong> Zoom (click button below)<br><strong>⏱️ Duration:</strong> 15-30 minutes<br><strong>💰 Position:</strong> {{jobTitle}} — {{salary}}</p></div><div style="text-align:center;margin:0 0 28px"><a href="{{zoomLink}}" style="display:inline-block;padding:16px 44px;background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;text-decoration:none;border-radius:50px;font-weight:700;font-size:16px">Join Zoom — Apply Now</a></div><p style="font-size:15px;color:#2563eb;font-weight:700;margin:8px 0 0">{{senderName}}<br>{{companyName}} Hiring Team | {{companyPhone}}</p></div><div style="background:#1e3a5f;padding:20px;text-align:center;border-radius:0 0 12px 12px"><p style="color:#93c5fd;font-size:12px;margin:0">Equal opportunity employer. Reply "unsubscribe" to opt out. | {{companyName}}</p></div></div>'},
+
+{id:6,name:'Jobs — Minimal Clean (Anti-Spam)',subject:'{{jobTitle}} Opening at {{companyName}} — Apply via Zoom',
+html:'<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border:1px solid #e5e7eb"><div style="padding:28px 32px;border-bottom:1px solid #e5e7eb"><h1 style="margin:0;font-size:20px;color:#1f2937">{{companyName}}</h1></div><div style="padding:28px 32px"><p style="font-size:15px;color:#374151;line-height:1.8;margin:0 0 16px">Hi {{firstName}},</p><p style="font-size:15px;color:#374151;line-height:1.8;margin:0 0 16px">We are hiring for a <strong>{{jobTitle}}</strong> position and think you may be a great fit.</p><p style="font-size:15px;color:#374151;line-height:1.8;margin:0 0 20px"><strong>Position:</strong> {{jobTitle}}<br><strong>Type:</strong> {{jobType}}<br><strong>Pay:</strong> {{salary}}<br><strong>Department:</strong> {{department}}</p><p style="font-size:15px;color:#374151;line-height:1.8;margin:0 0 20px">Instead of a long application, you can join a short Zoom session where you will meet our hiring manager and apply on the spot. It takes just a few minutes.</p><p style="font-size:15px;color:#374151;line-height:1.8;margin:0 0 20px"><strong>When:</strong> {{sessionDate}} at {{sessionTime}}</p><p style="margin:0 0 24px"><a href="{{zoomLink}}" style="display:inline-block;padding:12px 32px;background:#2563eb;color:#fff;text-decoration:none;border-radius:6px;font-weight:600;font-size:14px">Join Zoom to Apply</a></p><p style="font-size:14px;color:#374151;margin:0"><strong>{{senderName}}</strong><br>{{companyName}} | {{companyPhone}}</p></div><div style="padding:16px 32px;background:#f9fafb;border-top:1px solid #e5e7eb"><p style="font-size:11px;color:#9ca3af;margin:0">Equal opportunity employer. Reply "unsubscribe" to opt out. | {{companyName}}</p></div></div>'}
+];
+
+function save(){try{localStorage.setItem(SK+'l',JSON.stringify(leads));localStorage.setItem(SK+'nId',nId);localStorage.setItem(SK+'t',JSON.stringify(tpls));localStorage.setItem(SK+'tNId',tNId);localStorage.setItem(SK+'lg',JSON.stringify(cLogs));localStorage.setItem(SK+'cc',cCount);localStorage.setItem(SK+'sm',JSON.stringify(smtp))}catch(e){}}
+function load(){try{let s;s=localStorage.getItem(SK+'l');if(s)leads=JSON.parse(s);s=localStorage.getItem(SK+'nId');if(s)nId=parseInt(s)||1;s=localStorage.getItem(SK+'tNId');if(s)tNId=parseInt(s)||7;s=localStorage.getItem(SK+'lg');if(s)cLogs=JSON.parse(s);s=localStorage.getItem(SK+'cc');if(s)cCount=parseInt(s)||0;s=localStorage.getItem(SK+'sm');if(s)smtp=JSON.parse(s);s=localStorage.getItem(SK+'t');if(s){var t=JSON.parse(s);if(t&&t.length)tpls=t}}catch(e){}}
+tpls=DTPL.slice();load();
+
+const CN=['james','john','robert','michael','david','william','richard','joseph','thomas','charles','christopher','daniel','matthew','anthony','mark','donald','steven','steve','paul','andrew','joshua','kenneth','kevin','brian','george','timothy','ronald','edward','jason','jeffrey','ryan','jacob','gary','nicholas','eric','jonathan','stephen','larry','justin','scott','brandon','benjamin','samuel','raymond','gregory','frank','alexander','patrick','jack','dennis','jerry','tyler','aaron','jose','adam','nathan','henry','peter','zachary','douglas','mary','patricia','jennifer','linda','barbara','elizabeth','susan','jessica','sarah','karen','lisa','nancy','betty','margaret','sandra','ashley','dorothy','kimberly','emily','donna','michelle','carol','amanda','melissa','deborah','stephanie','rebecca','sharon','laura','cynthia','kathleen','amy','angela','shirley','anna','brenda','pamela','emma','nicole','helen','samantha','katherine','christine','debra','rachel','carolyn','janet','catherine','maria','heather','diane','ruth','julie','olivia','joyce','virginia','victoria','kelly','lauren','christina','joan','evelyn','judith','megan','andrea','cheryl','hannah','jacqueline','martha','gloria','teresa','ann','sara','madison','frances','kathryn','janice','jean','abigail','alice','grace','rosa','philip','roger','ralph','roy','eugene','randy','wayne','alan','carl','albert','arthur','lawrence','jesse','dylan','bryan','joe','jordan','billy','bruce','willie','gabriel','logan','allan','luke','don','elijah','isaac'];
+function extN(e){if(!e||!e.includes('@'))return{f:'',l:''};let lo=e.split('@')[0].toLowerCase().replace(/\d+$/,'').replace(/^\d+/,'');if(!lo)lo=e.split('@')[0];let p=[];if(/[._\-]/.test(lo))p=lo.split(/[._\-]+/).filter(x=>x);else{const c=lo.replace(/([a-z])([A-Z])/g,'$1 $2').split(' ');if(c.length>1)p=c;else{let found=false;for(const n of CN){if(lo.startsWith(n)&&lo.length>n.length&&(lo.length-n.length)>=2){p=[n,lo.slice(n.length)];found=true;break}}if(!found)p=[lo]}}p=p.filter(x=>x.replace(/\d/g,'').length>0);const cap=s=>{s=s.replace(/\d/g,'');return s?s[0].toUpperCase()+s.slice(1).toLowerCase():''};return p.length>=2?{f:cap(p[0]),l:cap(p.slice(1).join(' '))}:{f:cap(p[0]||''),l:''}}
+function isEm(s){return/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim())}
+function smartCSV(text){const lines=text.trim().split('\n').map(x=>x.trim()).filter(x=>x);if(!lines.length)return{contacts:[],failed:0};const h=lines[0].toLowerCase();const hasH=h.includes('email')||h.includes('name')||h.includes('first')||h.includes('phone');const si=hasH?1:0;const cols=lines[0].split(',').map(x=>x.replace(/^"|"$/g,'').trim().toLowerCase());const m={email:-1,fn:-1,ln:-1,fullName:-1,phone:-1,loc:-1,skill:-1};if(hasH)cols.forEach((c,i)=>{if(c.includes('email'))m.email=i;else if(c.includes('first')||c==='fname')m.fn=i;else if(c.includes('last')||c==='lname'||c==='surname')m.ln=i;else if(c==='name'||c.includes('full name'))m.fullName=i;else if(c.includes('phone')||c.includes('mobile')||c.includes('cell'))m.phone=i;else if(c.includes('location')||c.includes('city')||c.includes('state')||c.includes('address'))m.loc=i;else if(c.includes('skill')||c.includes('interest')||c.includes('topic')||c.includes('position')||c.includes('role'))m.skill=i});const out=[];let fail=0;for(let i=si;i<lines.length;i++){const c=lines[i].split(',').map(x=>x.replace(/^"|"$/g,'').trim());let ei=m.email>=0?m.email:c.findIndex(x=>isEm(x));if(ei<0||!isEm(c[ei])){fail++;continue}let fn='',ln='';if(m.fullName>=0){const parts=(c[m.fullName]||'').split(/\s+/);fn=parts[0]||'';ln=parts.slice(1).join(' ')}else if(m.fn>=0){fn=c[m.fn]||'';ln=c[m.ln>=0?m.ln:'']||''}if(!fn&&!ln){const n=extN(c[ei]);fn=n.f;ln=n.l}out.push({firstName:fn,lastName:ln,email:c[ei].toLowerCase(),phone:c[m.phone>=0?m.phone:'']||'',location:c[m.loc>=0?m.loc:'']||'',skill:c[m.skill>=0?m.skill:'']||''})}return{contacts:out,failed:fail}}
+function parseEms(text){const l=text.trim().split('\n').map(x=>x.trim()).filter(x=>x);const out=[],fail=[];for(const x of l){if(isEm(x)){const n=extN(x);out.push({firstName:n.f,lastName:n.l,email:x.toLowerCase(),phone:'',location:'',skill:''})}else fail.push(x)}return{contacts:out,failed:fail}}
+function isEPL(text){const l=text.trim().split('\n').map(x=>x.trim()).filter(x=>x);if(!l.length)return false;let c=0;for(const x of l)if(isEm(x))c++;return(c/l.length)>=.7}
+function showMsg(id,t,type){const e=document.getElementById(id);if(!e)return;e.textContent=t;e.className='msg msg-'+type;e.style.display='block';setTimeout(()=>e.style.display='none',6000)}
+function rv(s,v){return s.replace(/\{\{(\w+)\}\}/g,(_,k)=>v[k]||'')}
+async function apiP(ep,d){return(await fetch('/api/'+ep,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})).json()}
+
+function addC(c){if(!c.email||!isEm(c.email))return false;if(leads.find(l=>l.email.toLowerCase()===c.email.toLowerCase()))return false;leads.push({id:nId++,firstName:c.firstName||'',lastName:c.lastName||'',email:c.email.toLowerCase(),phone:c.phone||'',location:c.location||'',skill:c.skill||'',createdAt:new Date().toISOString()});save();return true}
+function renderL(){const q=(document.getElementById('searchL')?.value||'').toLowerCase();const f=leads.filter(l=>(l.firstName+l.lastName+l.email+l.phone+l.location+l.skill).toLowerCase().includes(q));document.getElementById('lCnt').textContent=leads.length;const t=document.getElementById('lTbl');if(!f.length){t.innerHTML='<tr><td colspan="8" class="es"><span>👥</span>No contacts</td></tr>';return}t.innerHTML=f.map(l=>'<tr><td>'+(l.firstName||'—')+'</td><td>'+(l.lastName||'—')+'</td><td>'+l.email+'</td><td>'+(l.phone||'—')+'</td><td>'+(l.location||'—')+'</td><td>'+(l.skill||'—')+'</td><td><button class="bs" data-prev="'+l.id+'">👁️</button></td><td><button class="bs bd" data-del="'+l.id+'">🗑️</button></td></tr>').join('')}
+function renderT(){const e=document.getElementById('tList');if(!tpls.length){e.innerHTML='<div class="es"><span>📝</span>No templates</div>';return}e.innerHTML=tpls.map(t=>{const isH=t.name.toLowerCase().includes('health');const isJ=t.name.toLowerCase().includes('job');return'<div style="padding:12px;border:1.5px solid #ddd;border-radius:8px;margin-bottom:8px;background:#fff"><div style="display:flex;justify-content:space-between;align-items:start"><div><strong>'+t.name+'</strong> '+(isH?'<span class="tag tag-health">HEALTH</span>':isJ?'<span class="tag tag-job">JOB</span>':'')+'<p style="font-size:12px;color:#888;margin-top:4px">'+t.subject.substring(0,65)+'</p></div></div><div style="margin-top:8px;display:flex;gap:6px"><button class="bs" data-prt="'+t.id+'">👁️</button><button class="bs" data-edt="'+t.id+'">✏️</button><button class="bs bd" data-dlt="'+t.id+'">🗑️</button></div></div>'}).join('');const s=document.getElementById('cTpl'),cur=s.value;s.innerHTML='<option value="">— Select —</option>'+tpls.map(t=>'<option value="'+t.id+'">'+t.name+'</option>').join('');s.value=cur}
+function renderLg(){const e=document.getElementById('logList');if(!cLogs.length){e.innerHTML='<div class="es"><span>📋</span>No logs</div>';return}e.innerHTML=[...cLogs].reverse().map(l=>'<div class="le '+(l.status==='success'?'le-s':'le-e')+'"><strong>'+l.name+'</strong> &lt;'+l.email+'&gt; <span class="badge '+(l.status==='success'?'badge-s':'badge-e')+'">'+l.status+'</span><br><small style="color:#888">'+l.subject+'</small><br><small style="color:'+(l.status==='success'?'#166534':'#991b1b')+'">'+(l.msg||'')+' — '+new Date(l.ts).toLocaleString()+'</small></div>').join('')}
+function fillS(){if(smtp.host)document.getElementById('sH').value=smtp.host;if(smtp.port)document.getElementById('sP').value=String(smtp.port);if(smtp.user)document.getElementById('sU').value=smtp.user;if(smtp.pass)document.getElementById('sPw').value=smtp.pass;if(smtp.senderName)document.getElementById('sSn').value=smtp.senderName;if(smtp.fromEmail)document.getElementById('sFe').value=smtp.fromEmail;if(smtp.companyName)document.getElementById('sCo').value=smtp.companyName;if(smtp.companyPhone)document.getElementById('sPh').value=smtp.companyPhone;if(smtp.host)document.getElementById('ssWrap').innerHTML='<div class="ss ss-on"><div class="ss-dot"></div>Saved: '+smtp.host+':'+smtp.port+'</div>'}
+function refreshD(){document.getElementById('dC').textContent=leads.length;document.getElementById('dT').textContent=tpls.length;document.getElementById('dCa').textContent=cCount;document.getElementById('dE').textContent=cLogs.length}
+
+document.addEventListener('DOMContentLoaded',()=>{
+document.getElementById('mainTabs').addEventListener('click',e=>{const b=e.target.closest('.tb');if(!b)return;document.querySelectorAll('.tb').forEach(x=>x.classList.remove('a'));document.querySelectorAll('.tc').forEach(x=>x.classList.remove('a'));b.classList.add('a');document.getElementById(b.dataset.tab).classList.add('a');refreshD()});
+document.querySelectorAll('.tib[data-imp]').forEach(b=>{b.addEventListener('click',()=>{document.querySelectorAll('.tib[data-imp]').forEach(x=>x.classList.remove('a'));document.querySelectorAll('.tic').forEach(x=>x.classList.remove('a'));b.classList.add('a');document.getElementById('imp'+b.dataset.imp.charAt(0).toUpperCase()+b.dataset.imp.slice(1)).classList.add('a')})});
+document.getElementById('addForm').addEventListener('submit',e=>{e.preventDefault();const ok=addC({firstName:document.getElementById('fn').value,lastName:document.getElementById('ln').value,email:document.getElementById('em').value,phone:document.getElementById('ph').value,location:document.getElementById('loc').value,skill:document.getElementById('skill').value});if(ok){document.getElementById('addForm').reset();showMsg('addMsg','✓ Added!','success');renderL()}else showMsg('addMsg','✗ Invalid or duplicate','error')});
+document.getElementById('pasteBtn').addEventListener('click',()=>{const text=document.getElementById('pasteArea').value;if(!text.trim()){showMsg('uploadMsg','⚠ Paste data first','warning');return}let added=0,failed=0;if(isEPL(text)){const r=parseEms(text);r.contacts.forEach(c=>{if(addC(c))added++;else failed++});failed+=r.failed.length}else{const r=smartCSV(text);r.contacts.forEach(c=>{if(addC(c))added++;else failed++});failed+=r.failed}document.getElementById('impOk').textContent=added;document.getElementById('impFail').textContent=failed;document.getElementById('impStats').style.display='block';showMsg('uploadMsg','✓ '+added+' imported, '+failed+' skipped','success');document.getElementById('pasteArea').value='';renderL()});
+document.getElementById('dropArea').addEventListener('click',()=>document.getElementById('fileIn').click());
+document.getElementById('fileIn').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=ev=>{const text=ev.target.result;let added=0,failed=0;if(isEPL(text)){const r=parseEms(text);r.contacts.forEach(c=>{if(addC(c))added++;else failed++});failed+=r.failed.length}else{const r=smartCSV(text);r.contacts.forEach(c=>{if(addC(c))added++;else failed++});failed+=r.failed}document.getElementById('impOk').textContent=added;document.getElementById('impFail').textContent=failed;document.getElementById('impStats').style.display='block';showMsg('uploadMsg','✓ '+added+' imported','success');renderL()};r.readAsText(file)});
+document.getElementById('searchL').addEventListener('input',renderL);
+document.getElementById('expBtn').addEventListener('click',()=>{const csv='First,Last,Email,Phone,Location,Skill\n'+leads.map(l=>'"'+(l.firstName||'')+'","'+(l.lastName||'')+'","'+l.email+'","'+(l.phone||'')+'","'+(l.location||'')+'","'+(l.skill||'')+'"').join('\n');const a=document.createElement('a');a.href='data:text/csv,'+encodeURIComponent(csv);a.download='contacts.csv';a.click()});
+document.getElementById('clrBtn').addEventListener('click',()=>{if(confirm('Delete ALL contacts?')){leads=[];nId=1;save();renderL()}});
+document.getElementById('lTbl').addEventListener('click',e=>{const del=e.target.closest('[data-del]');if(del){leads=leads.filter(l=>l.id!==parseInt(del.dataset.del));save();renderL();return}const prev=e.target.closest('[data-prev]');if(prev){const l=leads.find(x=>x.id===parseInt(prev.dataset.prev));if(l){document.getElementById('prevTitle').textContent='👁️ '+l.firstName+' '+l.lastName;document.getElementById('prevBody').innerHTML='<div style="line-height:2;font-size:14px"><p><strong>Name:</strong> '+l.firstName+' '+l.lastName+'</p><p><strong>Email:</strong> '+l.email+'</p><p><strong>Phone:</strong> '+(l.phone||'N/A')+'</p><p><strong>Location:</strong> '+(l.location||'N/A')+'</p><p><strong>Skill/Interest:</strong> '+(l.skill||'N/A')+'</p><p><strong>Added:</strong> '+new Date(l.createdAt).toLocaleString()+'</p></div>';document.getElementById('prevMod').classList.add('active')}}});
+document.getElementById('newTpl').addEventListener('click',()=>{editId=null;document.getElementById('tN').value='';document.getElementById('tS').value='';document.getElementById('tH').value='';document.getElementById('tForm').style.display='block';document.getElementById('noTpl').style.display='none'});
+document.getElementById('tCancel').addEventListener('click',()=>{document.getElementById('tForm').style.display='none';document.getElementById('noTpl').style.display='block'});
+document.getElementById('tForm').addEventListener('submit',e=>{e.preventDefault();const name=document.getElementById('tN').value,subj=document.getElementById('tS').value,html=document.getElementById('tH').value;if(editId){const t=tpls.find(x=>x.id===editId);if(t){t.name=name;t.subject=subj;t.html=html}}else tpls.push({id:tNId++,name,subject:subj,html});save();showMsg('tMsg','✓ Saved!','success');document.getElementById('tForm').style.display='none';document.getElementById('noTpl').style.display='block';renderT()});
+document.getElementById('tList').addEventListener('click',e=>{const pr=e.target.closest('[data-prt]');if(pr){const t=tpls.find(x=>x.id===parseInt(pr.dataset.prt));if(t){document.getElementById('prevTitle').textContent=t.name;document.getElementById('prevBody').innerHTML=t.html;document.getElementById('prevMod').classList.add('active')}return}const ed=e.target.closest('[data-edt]');if(ed){const t=tpls.find(x=>x.id===parseInt(ed.dataset.edt));if(t){editId=t.id;document.getElementById('tN').value=t.name;document.getElementById('tS').value=t.subject;document.getElementById('tH').value=t.html;document.getElementById('tForm').style.display='block';document.getElementById('noTpl').style.display='none'}return}const dl=e.target.closest('[data-dlt]');if(dl&&confirm('Delete?')){tpls=tpls.filter(t=>t.id!==parseInt(dl.dataset.dlt));save();renderT()}});
+document.querySelectorAll('.to[data-ct]').forEach(o=>{o.addEventListener('click',()=>{document.querySelectorAll('.to[data-ct]').forEach(x=>x.classList.remove('sel'));o.classList.add('sel');selType=o.dataset.ct;document.getElementById('healthFields').style.display=selType==='health'?'block':'none';document.getElementById('jobFields').style.display=selType==='jobs'?'block':'none'})});
+document.getElementById('cForm').addEventListener('submit',async e=>{e.preventDefault();if(!selType){showMsg('cMsg','⚠ Select type','warning');return}const tplId=document.getElementById('cTpl').value;if(!tplId){showMsg('cMsg','⚠ Select template','warning');return}if(!leads.length){showMsg('cMsg','⚠ No contacts','warning');return}if(!smtp.host||!smtp.user||!smtp.pass){showMsg('cMsg','✗ Configure SMTP first','error');return}const tpl=tpls.find(t=>t.id===parseInt(tplId));if(!tpl)return;const vars={zoomLink:document.getElementById('cZ').value,sessionDate:document.getElementById('cD').value,sessionTime:document.getElementById('cT').value,healthTopic:document.getElementById('cHt')?.value||'',jobTitle:document.getElementById('cJt')?.value||'',jobType:document.getElementById('cJy')?.value||'',salary:document.getElementById('cJs')?.value||'',department:document.getElementById('cJd')?.value||''};const btn=document.querySelector('#cForm button[type="submit"]');btn.disabled=true;btn.textContent='⏳ Sending...';let sent=0,failed=0;cCount++;for(let i=0;i<leads.length;i++){const l=leads[i];const v={...vars,firstName:l.firstName,lastName:l.lastName,email:l.email,phone:l.phone,location:l.location,skill:l.skill,companyName:smtp.companyName,companyPhone:smtp.companyPhone,senderName:smtp.senderName||smtp.companyName,fromEmail:smtp.fromEmail||smtp.user};const subject=rv(tpl.subject,v),html=rv(tpl.html,v);document.getElementById('cStat').textContent='⏳ '+(i+1)+'/'+leads.length;document.getElementById('cDet').textContent=l.email;let ok=false,msg='';try{const r=await apiP('send-email',{smtp,to:l.email,subject,html});if(r.success){ok=true;msg='Delivered'}else msg=r.error||'Failed'}catch(err){msg=err.message||'Error'}cLogs.push({cid:cCount,name:(l.firstName+' '+l.lastName).trim()||l.email,email:l.email,subject,status:ok?'success':'failed',msg,ts:new Date().toISOString()});if(ok)sent++;else failed++;save();if(i<leads.length-1)await new Promise(r=>setTimeout(r,500))}btn.disabled=false;btn.textContent='Send Campaign to All Contacts';document.getElementById('cStat').textContent='✓ Done!';document.getElementById('cDet').textContent='Delivered: '+sent+' | Failed: '+failed+' | '+new Date().toLocaleString();showMsg('cMsg','✓ '+sent+' delivered, '+failed+' failed',failed===0?'success':'warning')});
+document.getElementById('refLog').addEventListener('click',renderLg);
+document.getElementById('clrLog').addEventListener('click',()=>{if(confirm('Clear?')){cLogs=[];save();renderLg()}});
+document.getElementById('sForm').addEventListener('submit',e=>{e.preventDefault();smtp={host:document.getElementById('sH').value,port:parseInt(document.getElementById('sP').value),user:document.getElementById('sU').value,pass:document.getElementById('sPw').value,senderName:document.getElementById('sSn').value,fromEmail:document.getElementById('sFe').value,companyName:document.getElementById('sCo').value,companyPhone:document.getElementById('sPh').value};save();showMsg('sMsg','✓ Saved!','success');document.getElementById('ssWrap').innerHTML='<div class="ss ss-on"><div class="ss-dot"></div>Saved: '+smtp.host+':'+smtp.port+'</div>'});
+document.getElementById('testConn').addEventListener('click',async()=>{if(!smtp.host){showMsg('tRes','✗ Save SMTP first','error');return}const b=document.getElementById('testConn');b.disabled=true;b.textContent='⏳...';showMsg('tRes','⏳ Connecting...','warning');try{const r=await apiP('smtp-test',smtp);if(r.success){showMsg('tRes','✓ '+r.message,'success');document.getElementById('ssWrap').innerHTML='<div class="ss ss-on"><div class="ss-dot"></div>Verified ✓</div>'}else{showMsg('tRes','✗ '+r.error,'error');document.getElementById('ssWrap').innerHTML='<div class="ss ss-off"><div class="ss-dot"></div>Failed</div>'}}catch(err){showMsg('tRes','✗ '+err.message,'error')}b.disabled=false;b.textContent='🔌 Test Connection'});
+document.getElementById('testSend').addEventListener('click',async()=>{const em=document.getElementById('tEm').value;if(!em){showMsg('tRes','⚠ Enter email','warning');return}if(!smtp.host){showMsg('tRes','✗ Save SMTP first','error');return}const b=document.getElementById('testSend');b.disabled=true;b.textContent='⏳...';try{const r=await apiP('smtp-test-email',{...smtp,testEmail:em});if(r.success)showMsg('tRes','✓ '+r.message,'success');else showMsg('tRes','✗ '+r.error,'error')}catch(err){showMsg('tRes','✗ '+err.message,'error')}b.disabled=false;b.textContent='📧 Send Test Email'});
+document.getElementById('prevClose').addEventListener('click',()=>document.getElementById('prevMod').classList.remove('active'));
+document.getElementById('prevMod').addEventListener('click',e=>{if(e.target===document.getElementById('prevMod'))document.getElementById('prevMod').classList.remove('active')});
+fillS();refreshD();renderT();renderL();renderLg()});
+</script>
+</body>
+</html>
